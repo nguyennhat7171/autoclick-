@@ -1,0 +1,95 @@
+--[[
+    ███╗   ██╗██╗  ██╗ █████╗ ████████╗    ██╗  ██╗██╗   ██╗██████╗ 
+    ████╗  ██║██║  ██║██╔══██╗╚══██╔══╝    ██║  ██║██║   ██║██╔══██╗
+    ██╔██╗ ██║███████║███████║   ██║       ███████║██║   ██║██████╔╝
+    ██║╚██╗██║██╔══██║██╔══██║   ██║       ██╔══██║██║   ██║██╔══██╗
+    ██║ ╚████║██║  ██║██║  ██║   ██║       ██║  ██║╚██████╔╝██████╔╝
+    ╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝       ╚═╝  ╚═╝ ╚═════╝ ╚═════╝ 
+    
+                    N H A T   H U B
+                 Auto Click Menu (Giống Ảnh)
+]]
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Nhat Hub - Auto Tap Menu",
+    LoadingTitle = "Auto Tap Menu",
+    LoadingSubtitle = "Blox Fruits",
+})
+
+local MainTab = Window:CreateTab("Auto Tap Menu", 4483362458)
+
+MainTab:CreateSection("Cài Đặt Auto Tap")
+
+local SpeedSlider = MainTab:CreateSlider({
+    Name = "Delay (0.01 = Siêu Nhanh)",
+    Range = {0.01, 0.3},
+    Increment = 0.01,
+    CurrentValue = 0.05,
+    Callback = function(Value)
+        getgenv().TapSpeed = Value
+    end,
+})
+
+local PositionLabel = MainTab:CreateLabel("Vị Trí: Chưa đặt")
+
+MainTab:CreateButton({
+    Name = "📍 Chọn Vị Trí Tap (Nhấn rồi chạm màn hình)",
+    Callback = function()
+        Rayfield:Notify({
+            Title = "Chọn Vị Trí",
+            Content = "Hãy chạm vào vị trí bạn muốn Auto Click trên màn hình!",
+            Duration = 6,
+        })
+        
+        local UIS = game:GetService("UserInputService")
+        local conn
+        conn = UIS.TouchEnded:Connect(function(input)
+            getgenv().TapPosition = input.Position
+            PositionLabel:Set("Vị Trí: (" .. math.floor(input.Position.X) .. ", " .. math.floor(input.Position.Y) .. ")")
+            Rayfield:Notify({Title = "Đã Đặt!", Content = "Vị trí đã được lưu.", Duration = 3})
+            conn:Disconnect()
+        end)
+    end,
+})
+
+local AutoTapToggle = MainTab:CreateToggle({
+    Name = "AutoTap: OFF",
+    CurrentValue = false,
+    Callback = function(Value)
+        getgenv().AutoTapEnabled = Value
+        if Value then
+            AutoTapToggle:Set("AutoTap: ON")
+        else
+            AutoTapToggle:Set("AutoTap: OFF")
+        end
+    end,
+})
+
+-- Auto Click Logic
+getgenv().TapPosition = Vector2.new(workspace.CurrentCamera.ViewportSize.X / 2, workspace.CurrentCamera.ViewportSize.Y / 2)
+
+spawn(function()
+    while true do
+        if getgenv().AutoTapEnabled and getgenv().TapPosition then
+            pcall(function()
+                local pos = getgenv().TapPosition
+                local vim = game:GetService("VirtualInputManager")
+                
+                vim:SendMouseButtonEvent(pos.X, pos.Y, 0, true, game, 1)
+                task.wait(getgenv().TapSpeed or 0.05)
+                vim:SendMouseButtonEvent(pos.X, pos.Y, 0, false, game, 1)
+            end)
+        end
+        task.wait(getgenv().TapSpeed or 0.05)
+    end
+end)
+
+Rayfield:Notify({
+    Title = "Nhat Hub Auto Tap",
+    Content = "Đã load xong!\nNhấn nút xanh để chọn vị trí rồi chạm màn hình.",
+    Duration = 8,
+})
+
+print("✅ Nhat Hub Auto Tap Menu Loaded!")
